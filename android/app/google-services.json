@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "718894475051",
+    "project_id": "orange-crush-3c632",
+    "storage_bucket": "orange-crush-3c632.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:718894475051:android:01c12610db12fb58c9876e",
+        "android_client_info": {
+          "package_name": "com.example.orange_crush_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD49tMHTKSW7buW6pw080qUEkGHO5qpOXY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

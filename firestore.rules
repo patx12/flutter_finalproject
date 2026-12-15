@@ -1,0 +1,151 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnUser(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDocExists() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function myUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // The built-in admin accounts have no Firestore user doc on purpose,
+    // so recognize them from their Firebase Auth email.
+    function isBuiltInAdmin() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email in [
+          'admin@orangecrush.com',
+          'superadmin@orangecrush.com'
+        ];
+    }
+
+    function isSuperAdmin() {
+      return (isSignedIn() && request.auth.token.email == 'superadmin@orangecrush.com')
+        || (userDocExists() && ('role' in myUserDoc()) && myUserDoc().role == 'super_admin');
+    }
+
+    function hasStaffRole() {
+      return userDocExists()
+        && ('role' in myUserDoc())
+        && myUserDoc().role in ['admin', 'staff', 'super_admin']
+        && (!('status' in myUserDoc()) || myUserDoc().status == 'active');
+    }
+
+    function hasAdminRole() {
+      return userDocExists()
+        && ('role' in myUserDoc())
+        && myUserDoc().role in ['admin', 'super_admin']
+        && (!('status' in myUserDoc()) || myUserDoc().status == 'active');
+    }
+
+    function isStaff() {
+      return isBuiltInAdmin() || hasStaffRole();
+    }
+
+    function isAdmin() {
+      return isBuiltInAdmin() || hasAdminRole();
+    }
+
+    function isNotSuspended() {
+      return !userDocExists() || !('status' in myUserDoc()) || myUserDoc().status != 'suspended';
+    }
+
+    function signedInAndActive() {
+      return isSignedIn() && isNotSuspended();
+    }
+
+    // Multi-tenant check: verifies if current staff belongs to the tenant
+    function matchesTenant(resourceTenantId) {
+      return isSuperAdmin() 
+        || resourceTenantId == null 
+        || (userDocExists() && ('tenantId' in myUserDoc()) && myUserDoc().tenantId == resourceTenantId)
+        || isBuiltInAdmin();
+    }
+
+    match /users/{userId} {
+      // A user can read their own profile. Admins can read everyone.
+      // Other customers CANNOT read another customer's document (WB-ADMIN004).
+      allow read: if isOwnUser(userId) || isStaff();
+
+      // Registration creates role: 'user'. Admins may create staff docs.
+      allow create: if (
+        isOwnUser(userId)
+        && (!('role' in request.resource.data) || request.resource.data.role == 'user')
+      ) || isStaff();
+
+      // Customers may only submit their own KYC fields.
+      // Admins may update KYC status, status, role, etc.
+      allow update: if isAdmin() || (
+        isOwnUser(userId)
+        && isNotSuspended()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'licenseNumber',
+          'licenseImage',
+          'licenseImageBase64',
+          'licenseImageBack',
+          'licenseImageBackBase64',
+          'licenseExpiryDate',
+          'kycStatus',
+          'kycSubmittedAt',
+          'kycNote',
+          'firstName',
+          'lastName',
+          'phone'
+        ])
+        && (!('role' in request.resource.data) || request.resource.data.role == resource.data.role)
+        && (!('status' in request.resource.data) || request.resource.data.status == resource.data.status)
+        && (!('kycStatus' in request.resource.data) || request.resource.data.kycStatus in ['pending', 'unverified'])
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    match /vehicles/{vehicleId} {
+      allow read: if true;
+      allow create, delete: if isStaff();
+      // Customers may release their own vehicle back to 'available' when they
+      // cancel a reservation; every other change stays staff-only.
+      allow update: if isStaff() || (
+        signedInAndActive()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'available'
+      );
+    }
+
+    match /bookings/{bookingId} {
+      // Customers can read bookings to check car availability calendar and own bookings.
+      // Staff members are segregated by tenant (WB-ADMIN004).
+      allow read: if signedInAndActive() && (
+        !hasStaffRole() 
+        || matchesTenant(resource.data.tenantId)
+      );
+      allow create: if signedInAndActive();
+      allow update: if signedInAndActive();
+      allow delete: if isStaff();
+    }
+
+    match /audit_logs/{logId} {
+      allow read, create: if isStaff();
+    }
+
+    match /activity_logs/{logId} {
+      allow read, create: if isStaff();
+    }
+
+    // Everything else is admin-only.
+    match /{document=**} {
+      allow read, write: if isStaff();
+    }
+  }
+}

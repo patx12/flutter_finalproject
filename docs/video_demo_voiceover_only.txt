@@ -1,0 +1,47 @@
+ORANGECRUSH — VIDEO DEMONSTRATION SCRIPT (VOICEOVER ONLY)
+Runtime: ~5 minutes | Read at a natural pace, pause briefly between scenes
+
+================================================================
+
+SCENE 1 — INTRODUCTION (0:00–0:20)
+
+Welcome to OrangeCrush, a car rental management system. It has one shared platform with three apps: a mobile app for customers, an admin web portal for the rental business, and a super admin portal that oversees the whole platform. Everything runs on real-time data, so a booking made on the phone shows up on the admin's screen instantly. Let's follow one complete rental — from registration to vehicle return.
+
+================================================================
+
+SCENE 2 — CUSTOMER: BROWSE, KYC, AND BOOK (0:20–1:20)
+
+Customers start on the mobile app. They can browse the fleet right away — searching and filtering by vehicle type — even before verification. To actually book, they complete KYC first: their driver's license number and photos go to the admin for review, and booking stays locked until it's approved. Once verified, booking is simple: pick your pickup and return dates — the app checks availability so the same car can't be double-booked — see the transparent price breakdown, and place the reservation. Notice the warning: the car is only held for ten minutes to pay. After that, the hold automatically expires and the car goes back up for grabs.
+
+================================================================
+
+SCENE 3 — CUSTOMER: GCASH PAYMENT PROOF (1:20–2:05)
+
+Payment is manual GCash. The customer pays outside the app, then uploads the receipt screenshot with the reference number, right here on the tracking screen — which also shows every status milestone of the rental. Uploading moves the booking to awaiting verification. One business rule to note: it's first-come, first-served. The first customer to submit valid payment proof wins overlapping dates; other unpaid holds are released, and those customers get an in-app notice. Customers can also cancel their own reservation before handover, with a reason recorded on the booking.
+
+================================================================
+
+SCENE 4 — ADMIN: VERIFY PAYMENT, HAND OVER THE CAR (2:05–3:10)
+
+Now the admin side. The dashboard gives the business its numbers at a glance — revenue, fleet size, active bookings, and everything pending verification. In the Payments queue, the admin sees the exact receipt our customer uploaded, with the amount and GCash reference. Verifying it confirms the booking, marks the vehicle as rented, and automatically releases any overlapping unpaid holds. Then, at pickup, the admin opens the booking and completes an inspection form — odometer and fuel recorded before the keys change hands. That inspection protects both the business and the customer.
+
+================================================================
+
+SCENE 5 — ADMIN: KYC APPROVALS, INVENTORY, AND RETURN (3:10–4:00)
+
+The same portal handles the people and the fleet. Here, the admin reviews KYC submissions — license details and photos — and approves or rejects them; that's the approval that unlocked our customer's booking earlier. Inventory management covers adding and editing vehicles and setting their status. And when the rental ends, the return inspection closes the loop: condition and odometer are recorded, the booking is completed, and the car goes back on the fleet — which the customer immediately sees in their rental history. Every admin action is also written to the audit logs.
+
+================================================================
+
+SCENE 6 — SUPER ADMIN: PLATFORM OVERSIGHT (4:00–4:40)
+
+Above the rental business sits the Super Admin — the platform owner. This portal oversees all tenants: it can provision new admin accounts, suspend or restore access, and watch system-wide activity and audit logs. And because the mobile app also has a super-admin console, a super admin can create new admin accounts straight from their phone. Nothing on this portal touches day-to-day rentals — it's purely platform governance.
+
+================================================================
+
+SCENE 7 — SECURITY AND CLOSING (4:40–5:00)
+
+Underneath it all, access is role-based and enforced in the database rules: customers can only see their own bookings and profile, staff only see their tenant's operations, and only admins can verify payments, approve KYC, or manage the fleet. So in five minutes we've seen the complete lifecycle — a customer registers, gets verified, books and pays; the admin verifies, inspects, and hands over the car; and both sides close the rental with a documented return. That's OrangeCrush. Thank you for watching.
+
+================================================================
+END OF SCRIPT

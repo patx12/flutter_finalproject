@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Facebook Login configuration.
+
+      Replace the placeholders with the values from
+      https://developers.facebook.com/apps → Settings → Basic.
+      Then add the Android key hash (SHA-1) in the same console and enable
+      Facebook as a sign-in provider in Firebase Console → Authentication.
+    -->
+    <string name="facebook_app_id" translatable="false">000000000000000</string>
+    <string name="facebook_client_token" translatable="false">00000000000000000000000000000000</string>
+    <string name="fb_login_protocol_scheme" translatable="false">fb000000000000000</string>
+</resources>
